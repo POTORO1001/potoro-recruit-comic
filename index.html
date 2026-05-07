@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <title>メイドさんのお給仕体験｜PO.TORO</title>
+  <style>
+    :root{
+      --pink:#ff5f9f;
+      --pink2:#ff91c1;
+      --bg:#fff2f8;
+      --ink:#6a3f55;
+    }
+
+    *{
+      box-sizing:border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body{
+      margin:0;
+      width:100%;
+      height:100%;
+      overflow:hidden;
+      background:
+        radial-gradient(circle at 20% 8%, rgba(255,255,255,.9), transparent 28%),
+        linear-gradient(180deg, #fff7fb 0%, #ffe4f0 100%);
+      color:var(--ink);
+      font-family:
+        "Hiragino Maru Gothic ProN",
+        "Hiragino Kaku Gothic ProN",
+        "Yu Gothic",
+        "Meiryo",
+        system-ui,
+        sans-serif;
+      overscroll-behavior:none;
+      touch-action:none;
+    }
+
+    body{
+      padding:
+        env(safe-area-inset-top)
+        env(safe-area-inset-right)
+        env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
+
+    .app{
+      position:fixed;
+      inset:0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      padding:
+        calc(env(safe-area-inset-top) + 8px)
+        8px
+        calc(env(safe-area-inset-bottom) + 10px);
+      gap:7px;
+    }
+
+    .top{
+      width:100%;
+      height:28px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      pointer-events:none;
+    }
+
+    .counter{
+      padding:5px 13px;
+      border-radius:999px;
+      color:#fff;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.04em;
+      background:linear-gradient(135deg, var(--pink), var(--pink2));
+      box-shadow:0 6px 18px rgba(255,95,159,.25);
+    }
+
+    .viewer{
+      position:relative;
+      width:100vw;
+      flex:1;
+      min-height:0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      overflow:hidden;
+      touch-action:none;
+    }
+
+    .book{
+      position:relative;
+      width:min(100vw - 16px, calc((100svh - 76px) * .707));
+      height:min(calc(100svh - 76px), calc((100vw - 16px) / .707));
+      max-width:100%;
+      max-height:100%;
+      border-radius:15px;
+      overflow:hidden;
+      background:#fff;
+      box-shadow:0 14px 35px rgba(184,70,122,.28);
+      border:3px solid rgba(255,255,255,.92);
+    }
+
+    .page{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      background:#fff;
+      opacity:0;
+      transform:translateX(30px) scale(.985);
+      transition:
+        opacity .22s ease,
+        transform .28s cubic-bezier(.2,.8,.2,1);
+      will-change:transform, opacity;
+      user-select:none;
+      -webkit-user-drag:none;
+      pointer-events:none;
+    }
+
+    .page.active{
+      opacity:1;
+      transform:translateX(0) scale(1);
+      pointer-events:auto;
+      z-index:2;
+    }
+
+    .page.left{
+      transform:translateX(-34px) scale(.985);
+    }
+
+    .page.right{
+      transform:translateX(34px) scale(.985);
+    }
+
+    .tapZone{
+      position:absolute;
+      top:0;
+      bottom:0;
+      width:28%;
+      z-index:10;
+    }
+
+    .tapLeft{ left:0; }
+    .tapRight{ right:0; }
+
+    .bottom{
+      width:100%;
+      height:30px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+    }
+
+    .dot{
+      width:6px;
+      height:6px;
+      border-radius:999px;
+      background:rgba(198,65,123,.25);
+      transition:.18s ease;
+    }
+
+    .dot.active{
+      width:20px;
+      background:linear-gradient(135deg, var(--pink), var(--pink2));
+    }
+
+    .hint{
+      position:absolute;
+      left:50%;
+      bottom:calc(env(safe-area-inset-bottom) + 42px);
+      transform:translateX(-50%);
+      padding:8px 12px;
+      border-radius:999px;
+      background:rgba(255,255,255,.86);
+      color:#c4477d;
+      font-size:12px;
+      font-weight:800;
+      box-shadow:0 8px 22px rgba(184,70,122,.16);
+      opacity:1;
+      transition:opacity .4s ease;
+      z-index:20;
+      pointer-events:none;
+      white-space:nowrap;
+    }
+
+    .hint.hide{
+      opacity:0;
+    }
+
+    @media (orientation: landscape){
+      .app::before{
+        content:"スマホを縦向きにしてご覧ください";
+        position:fixed;
+        inset:0;
+        z-index:999;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        padding:24px;
+        text-align:center;
+        color:#c4477d;
+        font-size:18px;
+        font-weight:900;
+        background:linear-gradient(180deg, #fff7fb 0%, #ffe4f0 100%);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <div class="top">
+      <div class="counter" id="counter">1 / 8</div>
+    </div>
+
+    <section class="viewer" id="viewer" aria-label="PO.TORO求人漫画">
+      <div class="book" id="book">
+        <img class="page active" src="1.png" alt="1ページ目" draggable="false">
+        <img class="page" src="2.png" alt="2ページ目" draggable="false">
+        <img class="page" src="3.png" alt="3ページ目" draggable="false">
+        <img class="page" src="4.png" alt="4ページ目" draggable="false">
+        <img class="page" src="5.png" alt="5ページ目" draggable="false">
+        <img class="page" src="6.png" alt="6ページ目" draggable="false">
+        <img class="page" src="7.png" alt="7ページ目" draggable="false">
+        <img class="page" src="8.png" alt="8ページ目" draggable="false">
+      </div>
+
+      <div class="tapZone tapLeft" id="tapLeft" aria-hidden="true"></div>
+      <div class="tapZone tapRight" id="tapRight" aria-hidden="true"></div>
+      <div class="hint" id="hint">左右にスワイプして読む</div>
+    </section>
+
+    <div class="bottom" id="dots" aria-hidden="true"></div>
+  </main>
+
+  <script>
+    const pages = [...document.querySelectorAll(".page")];
+    const counter = document.getElementById("counter");
+    const dotsWrap = document.getElementById("dots");
+    const viewer = document.getElementById("viewer");
+    const tapLeft = document.getElementById("tapLeft");
+    const tapRight = document.getElementById("tapRight");
+    const hint = document.getElementById("hint");
+
+    let current = 0;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    pages.forEach((_, index) => {
+      const dot = document.createElement("span");
+      dot.className = "dot" + (index === 0 ? " active" : "");
+      dotsWrap.appendChild(dot);
+    });
+
+    const dots = [...document.querySelectorAll(".dot")];
+
+    function hideHint(){
+      hint.classList.add("hide");
+    }
+
+    setTimeout(hideHint, 2400);
+
+    function render(){
+      pages.forEach((page, index) => {
+        page.classList.remove("active", "left", "right");
+        if(index === current){
+          page.classList.add("active");
+        }else if(index < current){
+          page.classList.add("left");
+        }else{
+          page.classList.add("right");
+        }
+      });
+
+      dots.forEach((dot, index) => {
+        dot.classList.toggle("active", index === current);
+      });
+
+      counter.textContent = `${current + 1} / ${pages.length}`;
+    }
+
+    function goTo(index){
+      const next = Math.max(0, Math.min(pages.length - 1, index));
+      if(next === current) return;
+      current = next;
+      hideHint();
+      render();
+    }
+
+    function nextPage(){
+      goTo(current + 1);
+    }
+
+    function prevPage(){
+      goTo(current - 1);
+    }
+
+    tapRight.addEventListener("click", nextPage);
+    tapLeft.addEventListener("click", prevPage);
+
+    viewer.addEventListener("touchstart", (event) => {
+      const touch = event.touches[0];
+      startX = touch.clientX;
+      startY = touch.clientY;
+      tracking = true;
+    }, { passive:true });
+
+    viewer.addEventListener("touchmove", (event) => {
+      if(!tracking) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if(Math.abs(dx) > Math.abs(dy)){
+        event.preventDefault();
+      }
+    }, { passive:false });
+
+    viewer.addEventListener("touchend", (event) => {
+      if(!tracking) return;
+      tracking = false;
+
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+
+      if(Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25){
+        if(dx < 0) nextPage();
+        else prevPage();
+      }
+    }, { passive:true });
+
+    render();
+  </script>
+</body>
+</html>
