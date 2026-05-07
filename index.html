@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
   <title>メイドさんのお給仕体験｜PO.TORO</title>
+
   <style>
     :root{
       --pink:#ff5f9f;
@@ -216,31 +217,39 @@
 
 <body>
   <main class="app">
+
     <div class="top">
       <div class="counter" id="counter">1 / 8</div>
     </div>
 
     <section class="viewer" id="viewer" aria-label="PO.TORO求人漫画">
+
       <div class="book" id="book">
-        <img class="page active" src="1.png" alt="1ページ目" draggable="false">
-        <img class="page" src="2.png" alt="2ページ目" draggable="false">
-        <img class="page" src="3.png" alt="3ページ目" draggable="false">
-        <img class="page" src="4.png" alt="4ページ目" draggable="false">
-        <img class="page" src="5.png" alt="5ページ目" draggable="false">
-        <img class="page" src="6.png" alt="6ページ目" draggable="false">
-        <img class="page" src="7.png" alt="7ページ目" draggable="false">
-        <img class="page" src="8.png" alt="8ページ目" draggable="false">
+        <img class="page active" src="img/1.png" alt="1ページ目" draggable="false">
+        <img class="page" src="img/2.png" alt="2ページ目" draggable="false">
+        <img class="page" src="img/3.png" alt="3ページ目" draggable="false">
+        <img class="page" src="img/4.png" alt="4ページ目" draggable="false">
+        <img class="page" src="img/5.png" alt="5ページ目" draggable="false">
+        <img class="page" src="img/6.png" alt="6ページ目" draggable="false">
+        <img class="page" src="img/7.png" alt="7ページ目" draggable="false">
+        <img class="page" src="img/8.png" alt="8ページ目" draggable="false">
       </div>
 
-      <div class="tapZone tapLeft" id="tapLeft" aria-hidden="true"></div>
-      <div class="tapZone tapRight" id="tapRight" aria-hidden="true"></div>
-      <div class="hint" id="hint">左右にスワイプして読む</div>
+      <div class="tapZone tapLeft" id="tapLeft"></div>
+      <div class="tapZone tapRight" id="tapRight"></div>
+
+      <div class="hint" id="hint">
+        左右にスワイプして読む
+      </div>
+
     </section>
 
-    <div class="bottom" id="dots" aria-hidden="true"></div>
+    <div class="bottom" id="dots"></div>
+
   </main>
 
   <script>
+
     const pages = [...document.querySelectorAll(".page")];
     const counter = document.getElementById("counter");
     const dotsWrap = document.getElementById("dots");
@@ -269,15 +278,21 @@
     setTimeout(hideHint, 2400);
 
     function render(){
+
       pages.forEach((page, index) => {
+
         page.classList.remove("active", "left", "right");
+
         if(index === current){
           page.classList.add("active");
+
         }else if(index < current){
           page.classList.add("left");
+
         }else{
           page.classList.add("right");
         }
+
       });
 
       dots.forEach((dot, index) => {
@@ -288,10 +303,15 @@
     }
 
     function goTo(index){
+
       const next = Math.max(0, Math.min(pages.length - 1, index));
+
       if(next === current) return;
+
       current = next;
+
       hideHint();
+
       render();
     }
 
@@ -307,38 +327,56 @@
     tapLeft.addEventListener("click", prevPage);
 
     viewer.addEventListener("touchstart", (event) => {
+
       const touch = event.touches[0];
+
       startX = touch.clientX;
       startY = touch.clientY;
+
       tracking = true;
+
     }, { passive:true });
 
     viewer.addEventListener("touchmove", (event) => {
+
       if(!tracking) return;
+
       const touch = event.touches[0];
+
       const dx = touch.clientX - startX;
       const dy = touch.clientY - startY;
 
       if(Math.abs(dx) > Math.abs(dy)){
         event.preventDefault();
       }
+
     }, { passive:false });
 
     viewer.addEventListener("touchend", (event) => {
+
       if(!tracking) return;
+
       tracking = false;
 
       const touch = event.changedTouches[0];
+
       const dx = touch.clientX - startX;
       const dy = touch.clientY - startY;
 
       if(Math.abs(dx) >= 42 && Math.abs(dx) > Math.abs(dy) * 1.25){
-        if(dx < 0) nextPage();
-        else prevPage();
+
+        if(dx < 0){
+          nextPage();
+
+        }else{
+          prevPage();
+        }
       }
+
     }, { passive:true });
 
     render();
+
   </script>
 </body>
 </html>
