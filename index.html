@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>メイドさんのお給仕体験｜PO.TORO</title>
 
   <style>
@@ -36,7 +36,7 @@
         system-ui,
         sans-serif;
       overscroll-behavior:none;
-      touch-action:none;
+      touch-action:pan-y pinch-zoom;
     }
 
     body{
@@ -67,7 +67,6 @@
       display:flex;
       align-items:center;
       justify-content:center;
-      pointer-events:none;
     }
 
     .counter{
@@ -90,13 +89,13 @@
       align-items:center;
       justify-content:center;
       overflow:hidden;
-      touch-action:none;
+      touch-action:pan-y pinch-zoom;
     }
 
     .book{
       position:relative;
-      width:min(100vw - 16px, calc((100svh - 76px) * .707));
-      height:min(calc(100svh - 76px), calc((100vw - 16px) / .707));
+      width:min(calc(100vw - 16px), calc((100svh - 210px) * .707));
+      height:min(calc(100svh - 210px), calc((100vw - 16px) / .707));
       max-width:100%;
       max-height:100%;
       border-radius:15px;
@@ -195,23 +194,17 @@
       opacity:0;
     }
 
-    @media (orientation: landscape){
-      .app::before{
-        content:"スマホを縦向きにしてご覧ください";
-        position:fixed;
-        inset:0;
-        z-index:999;
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        padding:24px;
-        text-align:center;
-        color:#c4477d;
-        font-size:18px;
-        font-weight:900;
-        background:linear-gradient(180deg, #fff7fb 0%, #ffe4f0 100%);
-      }
-    }
+    .top{height:44px;flex-shrink:0;gap:20px;pointer-events:auto;}
+    .back-link{color:#91305a;font-size:13px;font-weight:700;padding:12px 4px;}
+    .controls{display:flex;gap:12px;align-items:center;justify-content:center;flex-shrink:0;}
+    .controls button{font:inherit;font-weight:700;min-width:90px;min-height:44px;border:1px solid #e1b5c8;border-radius:8px;background:#fff;color:#91305a;cursor:pointer;}
+    .controls button:disabled{opacity:.4;cursor:default;}
+    .recruit-link{display:block;text-align:center;width:min(100%,430px);background:#aa2e63;color:white;padding:12px 16px;min-height:44px;border-radius:8px;text-decoration:none;font-weight:700;font-size:14px;flex-shrink:0;}
+    .recruit-link[hidden]{display:none;}
+    .bottom{flex-shrink:0;}
+    .hint{bottom:8px;}
+    :focus-visible{outline:3px solid #126c78;outline-offset:3px;}
+    @media(prefers-reduced-motion:reduce){.page,.dot,.hint{transition:none;}}
   </style>
 </head>
 
@@ -219,20 +212,21 @@
   <main class="app">
 
     <div class="top">
-      <div class="counter" id="counter">1 / 8</div>
+      <a class="back-link" href="https://potoro1001.github.io/potoro-portal/recruit/">メイドさん募集へ戻る</a>
+      <div class="counter" id="counter" aria-live="polite">1 / 8</div>
     </div>
 
     <section class="viewer" id="viewer" aria-label="PO.TORO求人漫画">
 
       <div class="book" id="book">
-        <img class="page active" src="img/1.png" alt="1ページ目" draggable="false">
-        <img class="page" src="img/2.png" alt="2ページ目" draggable="false">
-        <img class="page" src="img/3.png" alt="3ページ目" draggable="false">
-        <img class="page" src="img/4.png" alt="4ページ目" draggable="false">
-        <img class="page" src="img/5.png" alt="5ページ目" draggable="false">
-        <img class="page" src="img/6.png" alt="6ページ目" draggable="false">
-        <img class="page" src="img/7.png" alt="7ページ目" draggable="false">
-        <img class="page" src="img/8.png" alt="8ページ目" draggable="false">
+        <img class="page active" src="img/1.webp" alt="1ページ目：メイドさんのお給仕体験" draggable="false" decoding="async" fetchpriority="high">
+        <img class="page" src="img/2.webp" alt="2ページ目：メイド募集との出会い" draggable="false" decoding="async">
+        <img class="page" src="img/3.webp" alt="3ページ目：先輩のお迎えと制服への着替え" draggable="false" decoding="async">
+        <img class="page" src="img/4.webp" alt="4ページ目：挨拶の練習" draggable="false" decoding="async">
+        <img class="page" src="img/5.webp" alt="5ページ目：ご主人様をお迎え" draggable="false" decoding="async">
+        <img class="page" src="img/6.webp" alt="6ページ目：キャストドリンク制度はありません" draggable="false" decoding="async">
+        <img class="page" src="img/7.webp" alt="7ページ目：お見送りとお給仕の喜び" draggable="false" decoding="async">
+        <img class="page" src="img/8.webp" alt="8ページ目：メイドさん募集のご案内" draggable="false" decoding="async">
       </div>
 
       <div class="tapZone tapLeft" id="tapLeft"></div>
@@ -245,6 +239,11 @@
     </section>
 
     <div class="bottom" id="dots"></div>
+    <nav class="controls" aria-label="漫画のページ送り">
+      <button type="button" id="prevBtn" aria-label="前のページ">前へ</button>
+      <button type="button" id="nextBtn" aria-label="次のページ">次へ</button>
+    </nav>
+    <a class="recruit-link" id="recruitLink" href="https://potoro1001.github.io/potoro-portal/recruit/#recruitFlow" hidden>募集要項・応募方法を見る</a>
 
   </main>
 
@@ -300,6 +299,10 @@
       });
 
       counter.textContent = `${current + 1} / ${pages.length}`;
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === pages.length - 1;
+      document.getElementById('recruitLink').hidden = current !== pages.length - 1;
+      pages.forEach((page, index) => page.setAttribute('aria-hidden', String(index !== current)));
     }
 
     function goTo(index){
@@ -325,8 +328,17 @@
 
     tapRight.addEventListener("click", nextPage);
     tapLeft.addEventListener("click", prevPage);
+    document.getElementById('prevBtn').addEventListener('click', prevPage);
+    document.getElementById('nextBtn').addEventListener('click', nextPage);
+    document.addEventListener('keydown', event => {
+      if (event.target.closest('a,button,input,select,textarea')) return;
+      if (event.key === 'ArrowRight') { event.preventDefault(); nextPage(); }
+      if (event.key === 'ArrowLeft') { event.preventDefault(); prevPage(); }
+    });
 
     viewer.addEventListener("touchstart", (event) => {
+
+      if (event.touches.length !== 1) { tracking = false; return; }
 
       const touch = event.touches[0];
 
@@ -338,6 +350,8 @@
     }, { passive:true });
 
     viewer.addEventListener("touchmove", (event) => {
+
+      if (event.touches.length !== 1) { tracking = false; return; }
 
       if(!tracking) return;
 
@@ -374,6 +388,8 @@
       }
 
     }, { passive:true });
+
+    viewer.addEventListener('touchcancel', () => { tracking = false; });
 
     render();
 
